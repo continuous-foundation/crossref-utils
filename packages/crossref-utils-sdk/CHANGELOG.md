@@ -1,5 +1,11 @@
 # crossref-utils-sdk
 
+## 0.2.0
+
+### Minor Changes
+
+- d08c2ec: Preprints accept `group_title` and up to five `institution` entries (name, acronym, places, ROR)
+
 ## 0.1.0
 
 ### Minor Changes
