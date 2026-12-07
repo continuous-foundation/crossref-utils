@@ -72,8 +72,19 @@ export type Paper = {
   license?: string; // License URL
 };
 
+export type Institution = {
+  name?: string;
+  ror?: string;
+  isni?: string;
+  acronym?: string;
+  places?: (string | undefined)[];
+  department?: string;
+};
+
 export type Preprint = Paper & {
   date?: PublicationDate;
+  group_title?: string;
+  institution?: Institution | Institution[];
 };
 
 export type ConferencePaper = Paper & {

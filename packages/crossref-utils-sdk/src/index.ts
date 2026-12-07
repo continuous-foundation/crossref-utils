@@ -8,6 +8,7 @@ export * from './types.js';
 export * from './journal.js';
 export * from './dataset.js';
 export * from './funding.js';
+export { createInstitutionsXml } from './institution.js';
 export * from './abstract.js';
 export * from './doi.js';
 export * from './logger.js';

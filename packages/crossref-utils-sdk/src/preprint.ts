@@ -6,6 +6,7 @@ import { normalize } from 'doi-utils';
 import { contributorsXmlFromMystAuthors } from './contributors.js';
 import { dateXml } from './dates.js';
 import { createFundingXml, fundrefFromMyst } from './funding.js';
+import { createInstitutionsXml } from './institution.js';
 import type { Logger } from './logger.js';
 import type { DoiDataResolver } from './doi.js';
 import { resolveDoiData } from './doi.js';
@@ -28,17 +29,21 @@ export function preprintXml({
   citations,
   license,
   date,
+  group_title,
+  institution,
 }: Preprint) {
   if (!title) throw new Error('Missing required frontmatter field: title');
   const posted_date = dateXml('posted_date', date);
   if (!posted_date) throw new Error('Missing required frontmatter field: date');
   if (!doi_data?.doi) throw new Error('Missing required frontmatter field: doi');
   const children: Element[] = [];
+  if (group_title) children.push(e('group_title', group_title));
   if (contributors) children.push(contributors);
   const titles = [e('title', title)];
   if (subtitle) titles.push(e('subtitle', subtitle));
   children.push(e('titles', titles));
   children.push(posted_date);
+  children.push(...createInstitutionsXml(institution));
   if (abstract) children.push(abstract);
 
   const fundingXml = createFundingXml(funding);
