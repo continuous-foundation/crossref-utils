@@ -66,6 +66,13 @@ export function unwrapJatsXrefElements(node: Element): Element {
   return { ...node, children: newChildren };
 }
 
+// A footnote xref would otherwise leave its number in the abstract when unwrapped.
+function withoutFootnotes(nodes: GenericNode[]): GenericNode[] {
+  return nodes
+    .filter(({ type }) => type !== 'footnoteReference' && type !== 'footnoteDefinition')
+    .map((node) => (node.children ? { ...node, children: withoutFootnotes(node.children) } : node));
+}
+
 function transformXrefToLink(mdast: GenericParent) {
   const xrefs = selectAll('crossReference', mdast);
   xrefs.forEach((node: GenericNode) => {
@@ -106,7 +113,8 @@ export function abstractFromMdast(mdast: GenericParent): Element {
   transformXrefToLink(mdast);
   transformCiteToText(mdast);
   transformNewlineToSpace(mdast);
-  const serializer = new JatsSerializer(new VFile(), mdast as any);
+  const content = { ...mdast, children: withoutFootnotes(mdast.children) };
+  const serializer = new JatsSerializer(new VFile(), content as any);
   const jats = serializer.render(true).elements();
   return unwrapJatsXrefElements(
     u(
