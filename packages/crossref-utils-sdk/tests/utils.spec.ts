@@ -53,6 +53,29 @@ describe('DOI helpers', () => {
 });
 
 describe('abstractFromMdast', () => {
+  test('omits footnotes without dropping the surrounding text', () => {
+    const abstract = abstractFromMdast({
+      type: 'root',
+      children: [
+        {
+          type: 'paragraph',
+          children: [
+            { type: 'text', value: 'First' },
+            { type: 'footnoteReference', identifier: 'note', enumerator: '1' },
+            { type: 'text', value: ' sentence.' },
+          ],
+        },
+        {
+          type: 'footnoteDefinition',
+          identifier: 'note',
+          enumerator: '1',
+          children: [{ type: 'paragraph', children: [{ type: 'text', value: 'Footnote body' }] }],
+        },
+      ],
+    });
+    expect(toXml(abstract)).toBe('<jats:abstract><jats:p>First sentence.</jats:p></jats:abstract>');
+  });
+
   test('wraps paragraph mdast as jats:abstract', () => {
     const abstract = abstractFromMdast({
       type: 'root',
